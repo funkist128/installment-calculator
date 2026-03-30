@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>信用卡分期計算機</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #718096;
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.75rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      margin-bottom: 1.5rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 0.4rem; }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #4a5568;
+    }
+
+    input, select {
+      padding: 0.6rem 0.85rem;
+      border: 1.5px solid #cbd5e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      color: #2d3748;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #4299e1;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: #a0aec0;
+    }
+
+    .method-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 0.55rem;
+      border: 1.5px solid #cbd5e0;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #718096;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: #4299e1;
+      border-color: #4299e1;
+      color: #fff;
+    }
+
+    .calc-btn {
+      width: 100%;
+      padding: 0.85rem;
+      background: #4299e1;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 1.25rem;
+      transition: background 0.15s;
+    }
+
+    .calc-btn:hover { background: #3182ce; }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 520px) {
+      .summary { grid-template-columns: 1fr 1fr; }
+    }
+
+    .summary-box {
+      background: #ebf8ff;
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .summary-box.accent { background: #fef3c7; }
+    .summary-box.green  { background: #f0fff4; }
+
+    .summary-label {
+      font-size: 0.75rem;
+      color: #718096;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .summary-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #2d3748;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    thead th {
+      background: #edf2f7;
+      padding: 0.65rem 0.75rem;
+      text-align: right;
+      font-weight: 700;
+      color: #4a5568;
+      font-size: 0.8rem;
+    }
+
+    thead th:first-child { text-align: center; }
+
+    tbody tr:nth-child(even) { background: #f7fafc; }
+
+    tbody td {
+      padding: 0.6rem 0.75rem;
+      text-align: right;
+      color: #2d3748;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    tbody td:first-child { text-align: center; color: #718096; font-weight: 600; }
+
+    .interest-cell { color: #e53e3e; }
+    .principal-cell { color: #38a169; }
+
+    tfoot td {
+      padding: 0.65rem 0.75rem;
+      text-align: right;
+      font-weight: 700;
+      background: #edf2f7;
+      color: #2d3748;
+      font-size: 0.85rem;
+    }
+
+    tfoot td:first-child { text-align: center; }
+
+    .hidden { display: none; }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 1rem;
+    }
+
+    .method-desc {
+      font-size: 0.8rem;
+      color: #718096;
+      background: #f7fafc;
+      border-left: 3px solid #4299e1;
+      padding: 0.6rem 0.85rem;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>信用卡分期計算機</h1>
+  <p class="subtitle">計算每期本金、利息與還款明細</p>
+
+  <div class="card">
+    <p class="section-title">計息方式</p>
+    <div class="method-tabs">
+      <button class="tab-btn active" id="tab-reducing" onclick="setMethod('reducing')">本金平均攤還法</button>
+      <button class="tab-btn" id="tab-annuity" onclick="setMethod('annuity')">等額本息</button>
+    </div>
+
+    <p class="method-desc" id="method-desc">
+      每期本金固定（刷卡金額 ÷ 期數），利息依期初餘額計算，前期還款較多、後期較少。
+    </p>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>刷卡金額（元）</label>
+        <input type="number" id="principal" placeholder="例：30000" min="0" />
+      </div>
+      <div class="field">
+        <label>分期期數</label>
+        <select id="months">
+          <option value="3">3 期</option>
+          <option value="6" selected>6 期</option>
+          <option value="9">9 期</option>
+          <option value="12">12 期</option>
+          <option value="18">18 期</option>
+          <option value="24">24 期</option>
+          <option value="30">30 期</option>
+          <option value="36">36 期</option>
+        </select>
+      </div>
+      <div class="field" id="rate-field">
+        <label id="rate-label">年利率（%）</label>
+        <input type="number" id="rate" placeholder="例：0.6" min="0" step="0.01" />
+        <span class="hint" id="rate-hint">銀行常見：0.5% ~ 0.9% / 期</span>
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">計算分期明細</button>
+  </div>
+
+  <div class="card hidden" id="result-card">
+    <p class="section-title">還款摘要</p>
+    <div class="summary">
+      <div class="summary-box">
+        <div class="summary-label">每期還款</div>
+        <div class="summary-value" id="sum-monthly">—</div>
+      </div>
+      <div class="summary-box accent">
+        <div class="summary-label">總手續費 / 利息</div>
+        <div class="summary-value" id="sum-interest">—</div>
+      </div>
+      <div class="summary-box green">
+        <div class="summary-label">還款總額</div>
+        <div class="summary-value" id="sum-total">—</div>
+      </div>
+      <div class="summary-box" id="apr-box" style="display:none; background:#fff5f5;">
+        <div class="summary-label">實際年化利率（APR）</div>
+        <div class="summary-value" id="sum-apr" style="color:#e53e3e;">—</div>
+      </div>
+    </div>
+
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>期</th>
+            <th>期初餘額</th>
+            <th class="principal-cell">還本金</th>
+            <th class="interest-cell">利息 / 手續費</th>
+            <th>當期還款</th>
+            <th>期末餘額</th>
+          </tr>
+        </thead>
+        <tbody id="schedule-body"></tbody>
+        <tfoot id="schedule-foot"></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  let method = 'reducing';
+
+  const methodInfo = {
+    reducing: {
+      label: '年利率（%）',
+      hint: '銀行常見：6% ~ 10.8% / 年（系統自動換算每月費率）',
+      placeholder: '例：7.2',
+      desc: '輸入年利率，系統自動換算每月費率（÷12）。每期本金固定，利息依期初餘額計算，前期還款較多。'
+    },
+    annuity: {
+      label: '年利率（%）',
+      hint: '信用卡年利率常見：5% ~ 20%',
+      placeholder: '例：10',
+      desc: '以年利率換算月利率，每期還款固定（等額本息），銀行貸款常用計算方式。'
+    }
+  };
+
+  function setMethod(m) {
+    method = m;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + m).classList.add('active');
+    const info = methodInfo[m];
+    document.getElementById('rate-label').textContent = info.label;
+    document.getElementById('rate-hint').textContent = info.hint;
+    document.getElementById('rate').placeholder = info.placeholder;
+    document.getElementById('rate').value = '';   // 切換方式時清空費率，避免錯誤帶入
+    document.getElementById('method-desc').textContent = info.desc;
+    document.getElementById('result-card').classList.add('hidden');
+  }
+
+  function fmt(n) {
+    return 'NT$' + Math.abs(n).toLocaleString('zh-TW', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  }
+
+  function calculate() {
+    const P = parseFloat(document.getElementById('principal').value);
+    const n = parseInt(document.getElementById('months').value);
+    const r = parseFloat(document.getElementById('rate').value);
+
+    if (!P || P <= 0 || !r || r < 0) {
+      alert('請輸入有效的刷卡金額與費率');
+      return;
+    }
+
+    // 費率合理性警告（三種方式都輸入年利率）
+    if (r > 30) {
+      if (!confirm(`您輸入的年利率為 ${r}%，費率偏高。確定正確嗎？`)) return;
+    }
+
+    const monthlyRate = (r / 100) / 12;  // 統一換算月費率
+
+    let schedule = [];
+
+    if (method === 'reducing') {
+      // 本金平均攤還：利息依期初餘額 × 月費率
+      const principalPerMonth = P / n;
+      let balance = P;
+      for (let i = 1; i <= n; i++) {
+        const openBalance = balance;
+        const interest = openBalance * monthlyRate;
+        const payment = principalPerMonth + interest;
+        balance = Math.max(balance - principalPerMonth, 0);
+        schedule.push({
+          period: i,
+          open: openBalance,
+          principal: principalPerMonth,
+          interest: interest,
+          payment: payment,
+          close: balance
+        });
+      }
+    } else {
+      // 等額本息：月利率已由上方統一換算
+      let monthly;
+      if (monthlyRate === 0) {
+        monthly = P / n;
+      } else {
+        monthly = P * monthlyRate * Math.pow(1 + monthlyRate, n) / (Math.pow(1 + monthlyRate, n) - 1);
+      }
+      let balance = P;
+      for (let i = 1; i <= n; i++) {
+        const openBalance = balance;
+        const interest = openBalance * monthlyRate;
+        let principal = monthly - interest;
+        if (i === n) {
+          // last period: clear remaining balance
+          principal = balance;
+        }
+        balance = Math.max(balance - principal, 0);
+        schedule.push({
+          period: i,
+          open: openBalance,
+          principal: principal,
+          interest: interest,
+          payment: principal + interest,
+          close: balance
+        });
+      }
+    }
+
+    renderResult(schedule);
+  }
+
+  // 計算實際年化利率（IRR，Newton-Raphson 近似）
+  function calcAPR(P, schedule) {
+    // 求月利率 i 使 NPV = 0
+    let i = 0.01;
+    for (let iter = 0; iter < 100; iter++) {
+      let npv = -P;
+      let dnpv = 0;
+      schedule.forEach((row, k) => {
+        const t = k + 1;
+        const disc = Math.pow(1 + i, t);
+        npv  += row.payment / disc;
+        dnpv -= t * row.payment / (disc * (1 + i));
+      });
+      const di = npv / dnpv;
+      i -= di;
+      if (Math.abs(di) < 1e-10) break;
+    }
+    return (i * 12 * 100); // 年化 %
+  }
+
+  function renderResult(schedule) {
+    const P = schedule[0].open;
+    const totalPrincipal = schedule.reduce((s, r) => s + r.principal, 0);
+    const totalInterest  = schedule.reduce((s, r) => s + r.interest, 0);
+    const totalPayment   = schedule.reduce((s, r) => s + r.payment, 0);
+    const firstPayment   = schedule[0].payment;
+
+    // 欄位標題：平均攤還用「手續費（固定）」，其他用「利息」
+    const feeLabel = method === 'flat' ? '手續費（每期固定）' : '利息';
+    document.querySelector('thead th.interest-cell').textContent = feeLabel;
+    document.querySelector('tfoot').previousElementSibling; // 不需要操作 tfoot header
+
+    document.getElementById('sum-monthly').textContent  = fmt(firstPayment);
+    document.getElementById('sum-interest').textContent = fmt(totalInterest);
+    document.getElementById('sum-total').textContent    = fmt(totalPayment);
+
+    // 實際年化利率
+    const apr = calcAPR(P, schedule);
+    document.getElementById('sum-apr').textContent = apr.toFixed(2) + '%';
+    document.getElementById('apr-box').style.display = '';
+
+    const tbody = document.getElementById('schedule-body');
+    tbody.innerHTML = schedule.map(row => `
+      <tr>
+        <td>${row.period}</td>
+        <td>${fmt(row.open)}</td>
+        <td class="principal-cell">${fmt(row.principal)}</td>
+        <td class="interest-cell">${fmt(row.interest)}</td>
+        <td><strong>${fmt(row.payment)}</strong></td>
+        <td>${fmt(row.close)}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('schedule-foot').innerHTML = `
+      <tr>
+        <td>合計</td>
+        <td>—</td>
+        <td class="principal-cell">${fmt(totalPrincipal)}</td>
+        <td class="interest-cell">${fmt(totalInterest)}</td>
+        <td>${fmt(totalPayment)}</td>
+        <td>—</td>
+      </tr>
+    `;
+
+    document.getElementById('result-card').classList.remove('hidden');
+    document.getElementById('result-card').scrollIntoView({ behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
